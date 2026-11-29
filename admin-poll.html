@@ -3,8 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Secret Poll Admin — MALIYA-MD</title>
+<meta name="msvalidate.01" content="A23864F9F541F4A76C42FC47A0FDF184" />
+<title>Secret Poll Admin — MALIYA-MD | Multi-Device WhatsApp Bot</title>
 <link rel="icon" type="image/png" href="https://maliya-md.vercel.app/logo.png">
+<link rel="apple-touch-icon" href="https://maliya-md.vercel.app/logo.png" />
 <script>(function(){var t=localStorage.getItem('maliya_theme')||'white';document.documentElement.setAttribute('data-theme',t)})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -202,11 +204,11 @@ th{color:var(--t-txt-3);font-size:11px;font-weight:800;text-transform:uppercase;
 <div class="wrap">
   <h1>🛡️ Secret Poll Admin Dashboard</h1>
 
-  <!-- PIN & GOOGLE ADMIN GATE -->
+  <!-- PIN-ONLY ADMIN GATE (NO GOOGLE LOGIN REQUIRED) -->
   <div id="pinGate" class="card" style="max-width:520px;margin:30px auto">
     <h2>Admin Security Verification</h2>
     <p style="font-size:13px;color:var(--t-txt-3);margin-bottom:14px;line-height:1.5">
-      Must be logged into your authorized Admin Google Account + enter your Admin Secret PIN.
+      Enter your Admin Secret PIN to unlock the Poll Admin Dashboard directly.
     </p>
     <div class="row">
       <input type="password" id="adminPin" style="flex:1" placeholder="Enter Admin Secret PIN" onkeydown="if(event.key==='Enter')unlockAdmin()">
@@ -274,10 +276,16 @@ const API_BASE = (location.hostname === "localhost" || location.hostname === "12
   ? ""
   : "https://railway-backend-production-0b48.up.railway.app";
 
-function getAuthHeaders(extra = {}) {
+function getAdminHeaders(pin, extra = {}) {
+  const headers = {
+    ...extra,
+    "x-admin-pin": pin,
+    "x-pin-only": "true"
+  };
   const m = document.cookie.match(/(?:^|;\s*)maliya_poll_jwt=([^;]+)/);
   const tok = localStorage.getItem("maliya_poll_jwt") || (m ? decodeURIComponent(m[1]) : "");
-  return tok ? { ...extra, Authorization: `Bearer ${tok}` } : extra;
+  if (tok) headers.Authorization = `Bearer ${tok}`;
+  return headers;
 }
 
 /* THEME SWITCHER */
@@ -299,20 +307,25 @@ let savedPin = "";
 async function unlockAdmin() {
   savedPin = document.getElementById("adminPin").value.trim();
   const errEl = document.getElementById("pinErr");
-  errEl.textContent = "Verifying...";
+  if (!savedPin) {
+    errEl.textContent = "Please enter the Admin Secret PIN.";
+    return;
+  }
+  errEl.textContent = "Verifying PIN...";
 
   try {
-    const res = await fetch(`${API_BASE}/api/poll/admin/overview`, {
+    const res = await fetch(`${API_BASE}/api/poll/admin/overview?pin=${encodeURIComponent(savedPin)}`, {
       credentials: "include",
-      headers: getAuthHeaders({ "x-admin-pin": savedPin })
+      headers: getAdminHeaders(savedPin)
     });
     const data = await res.json();
 
     if (!res.ok || !data.ok) {
-      errEl.textContent = data.error || "Access denied. Make sure you logged in via Google first.";
+      errEl.textContent = data.error || "Invalid Admin PIN.";
       return;
     }
 
+    sessionStorage.setItem("maliya_admin_pin", savedPin);
     document.getElementById("pinGate").classList.add("hidden");
     document.getElementById("adminPanel").classList.remove("hidden");
     renderDashboard(data);
@@ -321,9 +334,18 @@ async function unlockAdmin() {
   }
 }
 
+document.addEventListener("DOMContentLoaded", () => {
+  const cachedPin = sessionStorage.getItem("maliya_admin_pin");
+  if (cachedPin) {
+    document.getElementById("adminPin").value = cachedPin;
+    unlockAdmin();
+  }
+});
+
 function renderDashboard(data) {
-  document.getElementById("userCount").textContent = data.users.length;
-  document.getElementById("usersBody").innerHTML = data.users.map(u => `
+  const users = data.users || [];
+  document.getElementById("userCount").textContent = users.length;
+  document.getElementById("usersBody").innerHTML = users.map(u => `
     <tr>
       <td style="font-weight:700">${u.name}</td>
       <td>${u.email}</td>
@@ -362,8 +384,8 @@ async function updateCoins() {
   const res = await fetch(`${API_BASE}/api/poll/admin/coins`, {
     method: "POST",
     credentials: "include",
-    headers: getAuthHeaders({ "Content-Type": "application/json", "x-admin-pin": savedPin }),
-    body: JSON.stringify({ email, amount, mode })
+    headers: getAdminHeaders(savedPin, { "Content-Type": "application/json" }),
+    body: JSON.stringify({ email, amount, mode, pin: savedPin })
   });
   const data = await res.json();
   if (data.ok) {
@@ -380,8 +402,8 @@ async function toggleBan(email, isBanned) {
   await fetch(`${API_BASE}/api/poll/admin/ban-user`, {
     method: "POST",
     credentials: "include",
-    headers: getAuthHeaders({ "Content-Type": "application/json", "x-admin-pin": savedPin }),
-    body: JSON.stringify({ email, isBanned })
+    headers: getAdminHeaders(savedPin, { "Content-Type": "application/json" }),
+    body: JSON.stringify({ email, isBanned, pin: savedPin })
   });
   unlockAdmin();
 }
@@ -397,8 +419,8 @@ async function addPartner() {
   const res = await fetch(`${API_BASE}/api/poll/admin/add-partner`, {
     method: "POST",
     credentials: "include",
-    headers: getAuthHeaders({ "Content-Type": "application/json", "x-admin-pin": savedPin }),
-    body: JSON.stringify({ partnerId, name, url, secret, sessionCount })
+    headers: getAdminHeaders(savedPin, { "Content-Type": "application/json" }),
+    body: JSON.stringify({ partnerId, name, url, secret, sessionCount, pin: savedPin })
   });
   const data = await res.json();
   if (data.ok) {
