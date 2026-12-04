@@ -1338,8 +1338,15 @@ function addCustomReply() {
   const send = sanitizeText(document.getElementById("crSend").value, 1500);
   if (!recv || !send.trim()) return;
 
+  // Normalize comma-separated triggers cleanly (e.g. "hi, hello" -> "hi, hello")
+  const normalizedTriggers = recv
+    .split(",")
+    .map(t => t.trim())
+    .filter(Boolean)
+    .join(", ");
+
   if (editingReplyIndex >= 0 && editingReplyIndex < customReplyRules.length) {
-    customReplyRules[editingReplyIndex] = { triggers: recv, reply: send };
+    customReplyRules[editingReplyIndex] = { triggers: normalizedTriggers, reply: send };
     showToast("Rule Updated!", "Don't forget to click Save All Changes.");
     cancelEditCustomReply();
     return;
@@ -1348,7 +1355,7 @@ function addCustomReply() {
   if (customReplyRules.length >= 50) {
     return showToast("Limit Reached", "Maximum 50 custom reply rules allowed.", true);
   }
-  customReplyRules.push({ triggers: recv, reply: send });
+  customReplyRules.push({ triggers: normalizedTriggers, reply: send });
   document.getElementById("crReceive").value = "";
   document.getElementById("crSend").value = "";
   renderCustomReplies();
