@@ -731,7 +731,10 @@ select.input option { background: var(--t-card-solid); color: var(--t-txt); }
         <div class="flex flex-col sm:flex-row items-stretch sm:items-start gap-2.5 mb-3">
           <input type="text" id="crReceive" class="input sm:flex-1" maxlength="100" placeholder="Trigger words (e.g. hi, hello)">
           <textarea id="crSend" class="input sm:flex-[2] min-h-[78px] resize-y leading-relaxed" maxlength="1500" placeholder="Bot reply message (press Enter for new lines)"></textarea>
-          <button type="button" onclick="addCustomReply()" class="btn-primary whitespace-nowrap">Add Rule</button>
+          <div class="flex sm:flex-col gap-2">
+            <button type="button" id="crAddBtn" onclick="addCustomReply()" class="btn-primary whitespace-nowrap flex-1">Add Rule</button>
+            <button type="button" id="crCancelEditBtn" onclick="cancelEditCustomReply()" class="hidden px-3 py-2 rounded-xl text-xs font-bold bg-slate-500/15 hover:bg-slate-500/25 transition">Cancel</button>
+          </div>
         </div>
         <div id="crList" class="space-y-2"></div>
       </div>
@@ -915,6 +918,7 @@ function flashOTPSuccess() {
 }
 
 let customReplyRules = [];
+let editingReplyIndex = -1;
 let settingsToken = localStorage.getItem("settingsToken") || "";
 let settingsSessionId = "";
 let otpCooldownUntil = 0;
@@ -1262,11 +1266,13 @@ function renderCustomReplies() {
   list.innerHTML = "";
   customReplyRules.forEach((rule, idx) => {
     const div = document.createElement("div");
-    div.className = "flex items-center justify-between p-3 rounded-xl border text-xs";
-    div.style.cssText = "background:var(--t-card-solid);border-color:var(--t-border)";
+    div.className = "flex items-start justify-between gap-2 p-3 rounded-xl border text-xs";
+    div.style.cssText = editingReplyIndex === idx
+      ? "background:var(--t-card-solid);border-color:var(--t-accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--t-accent) 20%,transparent)"
+      : "background:var(--t-card-solid);border-color:var(--t-border)";
 
     const info = document.createElement("div");
-    info.className = "min-w-0 flex-1 pr-3";
+    info.className = "min-w-0 flex-1 pr-2";
 
     const trigEl = document.createElement("div");
     trigEl.className = "font-bold";
@@ -1281,25 +1287,67 @@ function renderCustomReplies() {
     info.appendChild(trigEl);
     info.appendChild(repEl);
 
+    const actions = document.createElement("div");
+    actions.className = "flex items-center gap-1.5 shrink-0";
+
+    const editBtn = document.createElement("button");
+    editBtn.type = "button";
+    editBtn.className = "px-2.5 py-1.5 rounded-lg font-bold transition";
+    editBtn.style.cssText = "background:color-mix(in srgb,var(--t-accent) 15%,transparent);color:var(--t-accent)";
+    editBtn.textContent = "✏️ Edit";
+    editBtn.onclick = () => startEditCustomReply(idx);
+
     const delBtn = document.createElement("button");
     delBtn.type = "button";
-    delBtn.className = "px-2.5 py-1.5 rounded-lg bg-rose-500/15 text-rose-500 font-bold";
+    delBtn.className = "px-2.5 py-1.5 rounded-lg bg-rose-500/15 text-rose-500 font-bold transition";
     delBtn.textContent = "✕";
     delBtn.onclick = () => removeCustomReply(idx);
 
+    actions.appendChild(editBtn);
+    actions.appendChild(delBtn);
+
     div.appendChild(info);
-    div.appendChild(delBtn);
+    div.appendChild(actions);
     list.appendChild(div);
   });
 }
 
+function startEditCustomReply(idx) {
+  const rule = customReplyRules[idx];
+  if (!rule) return;
+  editingReplyIndex = idx;
+  document.getElementById("crReceive").value = rule.triggers || "";
+  document.getElementById("crSend").value = rule.reply || "";
+  document.getElementById("crAddBtn").textContent = "Update Rule";
+  document.getElementById("crCancelEditBtn").classList.remove("hidden");
+  renderCustomReplies();
+  document.getElementById("crSend").focus();
+}
+
+function cancelEditCustomReply() {
+  editingReplyIndex = -1;
+  document.getElementById("crReceive").value = "";
+  document.getElementById("crSend").value = "";
+  document.getElementById("crAddBtn").textContent = "Add Rule";
+  document.getElementById("crCancelEditBtn").classList.add("hidden");
+  renderCustomReplies();
+}
+
 function addCustomReply() {
-  if (customReplyRules.length >= 50) {
-    return showToast("Limit Reached", "Maximum 50 custom reply rules allowed.", true);
-  }
   const recv = sanitizeSingleLineText(document.getElementById("crReceive").value, 100);
   const send = sanitizeText(document.getElementById("crSend").value, 1500);
   if (!recv || !send.trim()) return;
+
+  if (editingReplyIndex >= 0 && editingReplyIndex < customReplyRules.length) {
+    customReplyRules[editingReplyIndex] = { triggers: recv, reply: send };
+    showToast("Rule Updated!", "Don't forget to click Save All Changes.");
+    cancelEditCustomReply();
+    return;
+  }
+
+  if (customReplyRules.length >= 50) {
+    return showToast("Limit Reached", "Maximum 50 custom reply rules allowed.", true);
+  }
   customReplyRules.push({ triggers: recv, reply: send });
   document.getElementById("crReceive").value = "";
   document.getElementById("crSend").value = "";
@@ -1307,6 +1355,11 @@ function addCustomReply() {
 }
 
 function removeCustomReply(idx) {
+  if (editingReplyIndex === idx) {
+    cancelEditCustomReply();
+  } else if (editingReplyIndex > idx) {
+    editingReplyIndex--;
+  }
   customReplyRules.splice(idx, 1);
   renderCustomReplies();
 }
