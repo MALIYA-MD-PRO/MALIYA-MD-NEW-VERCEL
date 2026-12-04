@@ -728,9 +728,9 @@ select.input option { background: var(--t-card-solid); color: var(--t-txt); }
       <!-- CUSTOM AUTO-REPLY RULES -->
       <div id="customReplySection" class="hidden sub-card" style="border-color:var(--t-accent)">
         <label class="block text-xs font-extrabold uppercase tracking-wider mb-3" style="color:var(--t-accent)">📝 Custom Auto-Reply Rules</label>
-        <div class="flex flex-col sm:flex-row gap-2.5 mb-3">
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-start gap-2.5 mb-3">
           <input type="text" id="crReceive" class="input sm:flex-1" maxlength="100" placeholder="Trigger words (e.g. hi, hello)">
-          <input type="text" id="crSend" class="input sm:flex-[2]" maxlength="500" placeholder="Bot reply message">
+          <textarea id="crSend" class="input sm:flex-[2] min-h-[78px] resize-y leading-relaxed" maxlength="1500" placeholder="Bot reply message (press Enter for new lines)"></textarea>
           <button type="button" onclick="addCustomReply()" class="btn-primary whitespace-nowrap">Add Rule</button>
         </div>
         <div id="crList" class="space-y-2"></div>
@@ -836,9 +836,13 @@ function isSafeHttpUrl(rawUrl) {
 
 function sanitizeText(str, maxLen = 250) {
   return String(str || "")
-    .replace(/[\u0000-\u001F\u007F]/g, "")
-    .trim()
+    .replace(/\r\n?/g, "\n")
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "")
     .slice(0, maxLen);
+}
+
+function sanitizeSingleLineText(str, maxLen = 100) {
+  return sanitizeText(str, maxLen).replace(/\n+/g, " ").trim();
 }
 
 function showToast(title, sub, isError = false) {
@@ -1214,8 +1218,8 @@ async function saveAllSettings() {
     auto_download_status: document.getElementById("autoDownloadStatus").checked,
     auto_react_msg: document.getElementById("autoReactMsg").checked,
     custom_reply_rules: customReplyRules.slice(0, 50).map(r => ({
-      triggers: sanitizeText(r.triggers, 100),
-      reply: sanitizeText(r.reply, 500),
+      triggers: sanitizeSingleLineText(r.triggers, 100),
+      reply: sanitizeText(r.reply, 1500),
     })),
   };
 
@@ -1262,15 +1266,17 @@ function renderCustomReplies() {
     div.style.cssText = "background:var(--t-card-solid);border-color:var(--t-border)";
 
     const info = document.createElement("div");
+    info.className = "min-w-0 flex-1 pr-3";
+
     const trigEl = document.createElement("div");
     trigEl.className = "font-bold";
     trigEl.style.color = "var(--t-accent)";
     trigEl.textContent = "IF: " + rule.triggers;
 
     const repEl = document.createElement("div");
-    repEl.className = "mt-0.5 font-medium";
+    repEl.className = "mt-1 font-medium whitespace-pre-wrap break-words";
     repEl.style.color = "var(--t-txt-2)";
-    repEl.textContent = "REPLY: " + rule.reply;
+    repEl.textContent = "REPLY:\n" + rule.reply;
 
     info.appendChild(trigEl);
     info.appendChild(repEl);
@@ -1291,9 +1297,9 @@ function addCustomReply() {
   if (customReplyRules.length >= 50) {
     return showToast("Limit Reached", "Maximum 50 custom reply rules allowed.", true);
   }
-  const recv = sanitizeText(document.getElementById("crReceive").value, 100);
-  const send = sanitizeText(document.getElementById("crSend").value, 500);
-  if (!recv || !send) return;
+  const recv = sanitizeSingleLineText(document.getElementById("crReceive").value, 100);
+  const send = sanitizeText(document.getElementById("crSend").value, 1500);
+  if (!recv || !send.trim()) return;
   customReplyRules.push({ triggers: recv, reply: send });
   document.getElementById("crReceive").value = "";
   document.getElementById("crSend").value = "";
