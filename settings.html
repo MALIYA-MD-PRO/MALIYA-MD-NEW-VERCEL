@@ -478,6 +478,29 @@ select.input option { background: var(--t-card-solid); color: var(--t-txt); }
 @keyframes panelReveal { from { opacity: 0; transform: translateY(20px) scale(.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
 
 /* ==========================================================================
+   IMAGE PREVIEW THUMBNAIL BOX
+   ========================================================================== */
+.img-thumb-box {
+  width: 42px;
+  height: 42px;
+  border-radius: .65rem;
+  border: 1.5px solid var(--t-input-border);
+  background: var(--t-card-solid);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  position: relative;
+}
+.img-thumb-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+/* ==========================================================================
    SUCCESS OVERLAY
    ========================================================================== */
 .success-overlay {
@@ -626,7 +649,7 @@ select.input option { background: var(--t-card-solid); color: var(--t-txt); }
       <div class="text-center mb-6">
         <div class="auth-icon"><i class="fa-brands fa-whatsapp"></i></div>
         <h2 class="text-lg font-extrabold mt-3">Verify Your WhatsApp</h2>
-        <p class="text-xs mt-1" style="color:var(--t-txt-3)">We'll send a 6-digit verification code to confirm ownership.</p>
+        <p class="text-xs mt-1" style="color:var(--t-txt-3)">We'll send a 6-digit verification code to confirm ownership (valid for 20 mins).</p>
       </div>
 
       <label class="block text-xs font-bold uppercase tracking-wider mb-2" style="color:var(--t-txt-2)">WhatsApp Number</label>
@@ -682,7 +705,8 @@ select.input option { background: var(--t-card-solid); color: var(--t-txt); }
         <div class="sub-card">
           <label class="block text-xs font-bold mb-2" style="color:var(--t-txt-3)">🎭 Bot Presence</label>
           <select id="alwaysPresence" class="input !py-2">
-            <option value="off">🔴 Off</option>
+            <option value="offline">⚫ Always Offline</option>
+            <option value="online">🟢 Always Online</option>
             <option value="typing">⌨️ Auto Typing</option>
             <option value="recording">🎙️ Auto Recording</option>
           </select>
@@ -695,21 +719,19 @@ select.input option { background: var(--t-card-solid); color: var(--t-txt); }
         <p class="text-xs mt-1.5" style="color:var(--t-txt-4)">Displayed on the top banner of your bot's interactive menu.</p>
       </div>
 
-      <!-- AUTOMATION & PROTECTION TOGGLES (ALL 16 FEATURES SYNCED WITH SETTINGS.JS) -->
+      <!-- AUTOMATION & PROTECTION TOGGLES -->
       <div>
         <h3 class="text-xs font-extrabold uppercase tracking-wider mb-3" style="color:var(--t-txt-3)">⚙️ Automation &amp; Protection Toggles</h3>
         <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
-          <!-- Top Priority Toggles -->
           <label class="toggle-wrap"><span class="text-sm font-bold">🔘 Buttons Mode</span><span class="sw"><input type="checkbox" id="btnsEnabled"><span class="sw-slider"></span></span></label>
           <label class="toggle-wrap"><span class="text-sm font-bold">🎵 Auto Send Audio</span><span class="sw"><input type="checkbox" id="autoAudio"><span class="sw-slider"></span></span></label>
+          <label class="toggle-wrap"><span class="text-sm font-bold">🔔 Connect Message</span><span class="sw"><input type="checkbox" id="connectMsg"><span class="sw-slider"></span></span></label>
           <label class="toggle-wrap"><span class="text-sm font-bold">🤖 AI Reply (DM)</span><span class="sw"><input type="checkbox" id="aiReply"><span class="sw-slider"></span></span></label>
 
-          <!-- Chat & Group Automation -->
           <label class="toggle-wrap"><span class="text-sm font-bold">❤️ Lovely AI Chat</span><span class="sw"><input type="checkbox" id="autoMsg"><span class="sw-slider"></span></span></label>
           <label class="toggle-wrap"><span class="text-sm font-bold">👥 Group Guard</span><span class="sw"><input type="checkbox" id="groupManagement"><span class="sw-slider"></span></span></label>
           <label class="toggle-wrap"><span class="text-sm font-bold">👁️ Seen All Msg</span><span class="sw"><input type="checkbox" id="seenAllMsg"><span class="sw-slider"></span></span></label>
 
-          <!-- Security & Anti-Abuse -->
           <label class="toggle-wrap"><span class="text-sm font-bold">🛡️ Anti Spam</span><span class="sw"><input type="checkbox" id="antiSpam"><span class="sw-slider"></span></span></label>
           <label class="toggle-wrap"><span class="text-sm font-bold">♻️ Anti Delete</span><span class="sw"><input type="checkbox" id="antiDelete"><span class="sw-slider"></span></span></label>
           <label class="toggle-wrap"><span class="text-sm font-bold">✏️ Anti Edit</span><span class="sw"><input type="checkbox" id="antiEdit"><span class="sw-slider"></span></span></label>
@@ -717,7 +739,6 @@ select.input option { background: var(--t-card-solid); color: var(--t-txt); }
           <label class="toggle-wrap"><span class="text-sm font-bold">🤫 Silent Automation</span><span class="sw"><input type="checkbox" id="silentAutomation"><span class="sw-slider"></span></span></label>
           <label class="toggle-wrap"><span class="text-sm font-bold">💬 Custom Reply</span><span class="sw"><input type="checkbox" id="customAutoReply" onchange="toggleCustomReplyUI()"><span class="sw-slider"></span></span></label>
 
-          <!-- Status & Reactions -->
           <label class="toggle-wrap"><span class="text-sm font-bold">👁️‍🗨️ Auto Status Seen</span><span class="sw"><input type="checkbox" id="autoStatusSeen"><span class="sw-slider"></span></span></label>
           <label class="toggle-wrap"><span class="text-sm font-bold">❤️ Status React</span><span class="sw"><input type="checkbox" id="autoStatusReact"><span class="sw-slider"></span></span></label>
           <label class="toggle-wrap"><span class="text-sm font-bold">📥 Status Download</span><span class="sw"><input type="checkbox" id="autoDownloadStatus"><span class="sw-slider"></span></span></label>
@@ -739,39 +760,54 @@ select.input option { background: var(--t-card-solid); color: var(--t-txt); }
         <div id="crList" class="space-y-2"></div>
       </div>
 
-      <!-- CUSTOM BANNER IMAGES -->
+      <!-- CUSTOM BANNER IMAGES (Supports Catbox, GitHub, ImgBB, Google Drive & Any Image Link) -->
       <div class="sub-card space-y-3">
-        <label class="block text-xs font-extrabold uppercase tracking-wider" style="color:var(--t-txt-2)">🖼️ Custom Banner Image URLs</label>
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <label class="block text-xs font-extrabold uppercase tracking-wider" style="color:var(--t-txt-2)">🖼️ Custom Banner Image URLs</label>
+          <span class="text-[11px] font-semibold" style="color:var(--t-txt-4)">Supports Catbox, GitHub, ImgBB, Drive &amp; direct links</span>
+        </div>
 
         <div class="flex flex-wrap items-center gap-2.5">
           <span class="text-xs font-bold w-28">Alive Image</span>
-          <input type="url" id="aliveUrl" class="input flex-1 min-w-[160px] !py-2" placeholder="https://.../alive.jpg" oninput="previewUrl(this,'alivePreview')">
-          <img id="alivePreview" class="w-10 h-10 rounded-lg object-cover hidden border" alt="Alive preview">
-          <button type="button" onclick="uploadImage('alive')" class="px-3 py-2 rounded-lg text-xs font-bold text-white" style="background:var(--t-accent)">Save</button>
+          <input type="url" id="aliveUrl" class="input flex-1 min-w-[160px] !py-2" placeholder="https://files.catbox.moe/...jpg" oninput="schedulePreviewUrl(this,'alivePreview','aliveIcon')">
+          <div class="img-thumb-box" title="Live Image Preview">
+            <i id="aliveIcon" class="fa-regular fa-image text-xs" style="color:var(--t-txt-4)"></i>
+            <img id="alivePreview" class="hidden" alt="Alive preview">
+          </div>
+          <button type="button" id="saveBtn_alive" onclick="uploadImage('alive')" class="px-3 py-2 rounded-lg text-xs font-bold text-white" style="background:var(--t-accent)">Save</button>
           <button type="button" onclick="deleteImage('alive')" class="px-2.5 py-2 rounded-lg text-xs font-bold bg-rose-500/15 text-rose-500">✕</button>
         </div>
 
         <div class="flex flex-wrap items-center gap-2.5">
           <span class="text-xs font-bold w-28">Menu Header</span>
-          <input type="url" id="menu_headerUrl" class="input flex-1 min-w-[160px] !py-2" placeholder="https://.../menu.jpg" oninput="previewUrl(this,'menuPreview')">
-          <img id="menuPreview" class="w-10 h-10 rounded-lg object-cover hidden border" alt="Menu preview">
-          <button type="button" onclick="uploadImage('menu_header')" class="px-3 py-2 rounded-lg text-xs font-bold text-white" style="background:var(--t-accent)">Save</button>
+          <input type="url" id="menu_headerUrl" class="input flex-1 min-w-[160px] !py-2" placeholder="https://files.catbox.moe/...jpg" oninput="schedulePreviewUrl(this,'menuPreview','menuIcon')">
+          <div class="img-thumb-box" title="Live Image Preview">
+            <i id="menuIcon" class="fa-regular fa-image text-xs" style="color:var(--t-txt-4)"></i>
+            <img id="menuPreview" class="hidden" alt="Menu preview">
+          </div>
+          <button type="button" id="saveBtn_menu_header" onclick="uploadImage('menu_header')" class="px-3 py-2 rounded-lg text-xs font-bold text-white" style="background:var(--t-accent)">Save</button>
           <button type="button" onclick="deleteImage('menu_header')" class="px-2.5 py-2 rounded-lg text-xs font-bold bg-rose-500/15 text-rose-500">✕</button>
         </div>
 
         <div class="flex flex-wrap items-center gap-2.5">
           <span class="text-xs font-bold w-28">Settings Header</span>
-          <input type="url" id="settings_headerUrl" class="input flex-1 min-w-[160px] !py-2" placeholder="https://.../settings.jpg" oninput="previewUrl(this,'settingsPreview')">
-          <img id="settingsPreview" class="w-10 h-10 rounded-lg object-cover hidden border" alt="Settings preview">
-          <button type="button" onclick="uploadImage('settings_header')" class="px-3 py-2 rounded-lg text-xs font-bold text-white" style="background:var(--t-accent)">Save</button>
+          <input type="url" id="settings_headerUrl" class="input flex-1 min-w-[160px] !py-2" placeholder="https://files.catbox.moe/...jpg" oninput="schedulePreviewUrl(this,'settingsPreview','settingsIcon')">
+          <div class="img-thumb-box" title="Live Image Preview">
+            <i id="settingsIcon" class="fa-regular fa-image text-xs" style="color:var(--t-txt-4)"></i>
+            <img id="settingsPreview" class="hidden" alt="Settings preview">
+          </div>
+          <button type="button" id="saveBtn_settings_header" onclick="uploadImage('settings_header')" class="px-3 py-2 rounded-lg text-xs font-bold text-white" style="background:var(--t-accent)">Save</button>
           <button type="button" onclick="deleteImage('settings_header')" class="px-2.5 py-2 rounded-lg text-xs font-bold bg-rose-500/15 text-rose-500">✕</button>
         </div>
 
         <div class="flex flex-wrap items-center gap-2.5">
           <span class="text-xs font-bold w-28">Search Banner</span>
-          <input type="url" id="search_imageUrl" class="input flex-1 min-w-[160px] !py-2" placeholder="https://.../search.jpg" oninput="previewUrl(this,'searchPreview')">
-          <img id="searchPreview" class="w-10 h-10 rounded-lg object-cover hidden border" alt="Search preview">
-          <button type="button" onclick="uploadSearchImage()" class="px-3 py-2 rounded-lg text-xs font-bold text-white" style="background:var(--t-accent)">Save All</button>
+          <input type="url" id="search_imageUrl" class="input flex-1 min-w-[160px] !py-2" placeholder="https://files.catbox.moe/...jpg" oninput="schedulePreviewUrl(this,'searchPreview','searchIcon')">
+          <div class="img-thumb-box" title="Live Image Preview">
+            <i id="searchIcon" class="fa-regular fa-image text-xs" style="color:var(--t-txt-4)"></i>
+            <img id="searchPreview" class="hidden" alt="Search preview">
+          </div>
+          <button type="button" id="saveBtn_search" onclick="uploadSearchImage()" class="px-3 py-2 rounded-lg text-xs font-bold text-white" style="background:var(--t-accent)">Save All</button>
           <button type="button" onclick="deleteSearchImage()" class="px-2.5 py-2 rounded-lg text-xs font-bold bg-rose-500/15 text-rose-500">✕</button>
         </div>
       </div>
@@ -812,6 +848,7 @@ select.input option { background: var(--t-card-solid); color: var(--t-txt); }
 
 <script>
 window.SETTINGS_API_URL = "https://afg-5392-f511c3f56d82.herokuapp.com";
+const SESSION_TTL_MS = 20 * 60 * 1000; // 20 Minutes
 
 /* THEME */
 (function(){
@@ -827,7 +864,30 @@ window.SETTINGS_API_URL = "https://afg-5392-f511c3f56d82.herokuapp.com";
   });
 })();
 
-/* SECURITY HELPERS: Strict URL & Input Sanitization */
+/* URL NORMALIZER & SECURITY HELPERS */
+function normalizeClientImageUrl(rawUrl) {
+  let u = String(rawUrl || "").trim();
+  if (!u) return "";
+
+  const ghBlob = u.match(/^https?:\/\/github\.com\/([^\/]+)\/([^\/]+)\/blob\/(.+)$/i);
+  if (ghBlob) {
+    const cleanPath = ghBlob[3].split("?")[0];
+    return `https://raw.githubusercontent.com/${ghBlob[1]}/${ghBlob[2]}/${cleanPath}`;
+  }
+
+  const gdriveFile = u.match(/^https?:\/\/drive\.google\.com\/file\/d\/([^\/?#]+)/i);
+  if (gdriveFile) {
+    return `https://drive.google.com/uc?export=download&id=${gdriveFile[1]}`;
+  }
+
+  const gdriveOpen = u.match(/^https?:\/\/drive\.google\.com\/open\?id=([^&]+)/i);
+  if (gdriveOpen) {
+    return `https://drive.google.com/uc?export=download&id=${gdriveOpen[1]}`;
+  }
+
+  return u;
+}
+
 function isSafeHttpUrl(rawUrl) {
   try {
     const parsed = new URL(String(rawUrl || "").trim());
@@ -864,9 +924,6 @@ function showToast(title, sub, isError = false) {
   showToast._t = setTimeout(() => toast.classList.remove("show"), 3500);
 }
 
-/* ==========================================================================
-   ANIMATION HELPERS
-   ========================================================================== */
 function showSuccessOverlay(title, sub, opts = {}) {
   const overlay = document.getElementById("successOverlay");
   const check = document.getElementById("successCheck");
@@ -920,19 +977,60 @@ function flashOTPSuccess() {
 let customReplyRules = [];
 let editingReplyIndex = -1;
 let settingsToken = localStorage.getItem("settingsToken") || "";
+let settingsTokenExpiresAt = Number(localStorage.getItem("settingsTokenExpiresAt") || 0);
 let settingsSessionId = "";
 let otpCooldownUntil = 0;
+let baseBotStatusText = "";
+let expiryWatcherTimer = null;
 
-function handleUnauthorized() {
+function isSessionExpired() {
+  if (!settingsToken || !settingsTokenExpiresAt) return true;
+  return Date.now() >= settingsTokenExpiresAt;
+}
+
+function updateRemainingTimeStatus() {
+  if (!settingsToken || !settingsTokenExpiresAt) return;
+  const remainingMs = settingsTokenExpiresAt - Date.now();
+  if (remainingMs <= 0) {
+    handleUnauthorized(true);
+    return;
+  }
+  const mins = Math.floor(remainingMs / 60000);
+  const secs = Math.floor((remainingMs % 60000) / 1000);
+  if (baseBotStatusText) {
+    document.getElementById("settingsStatus").textContent =
+      `${baseBotStatusText} · ⏳ ${mins}m ${String(secs).padStart(2, "0")}s`;
+  }
+}
+
+function startSessionExpiryWatcher() {
+  if (expiryWatcherTimer) clearInterval(expiryWatcherTimer);
+  expiryWatcherTimer = setInterval(updateRemainingTimeStatus, 1000);
+}
+
+function handleUnauthorized(wasExpired = false) {
   settingsToken = "";
+  settingsTokenExpiresAt = 0;
   settingsSessionId = "";
+  baseBotStatusText = "";
+  if (expiryWatcherTimer) {
+    clearInterval(expiryWatcherTimer);
+    expiryWatcherTimer = null;
+  }
   localStorage.removeItem("settingsToken");
+  localStorage.removeItem("settingsTokenExpiresAt");
   document.getElementById("settingsPanel").classList.add("hidden");
   document.getElementById("settingsCodeSection").classList.add("hidden");
   document.getElementById("settingsAuth").classList.remove("hidden");
-  document.getElementById("settingsStatus").textContent = "Verify your linked WhatsApp number to manage settings";
+  document.getElementById("settingsCode").value = "";
+  document.getElementById("settingsStatus").textContent = wasExpired
+    ? "⏳ Session expired (20 min). Please verify your WhatsApp number again."
+    : "Verify your linked WhatsApp number to manage settings";
   const overlay = document.getElementById("successOverlay");
   if (overlay) overlay.classList.remove("show");
+  if (wasExpired) {
+    showToast("Session Expired", "Please verify your WhatsApp number again (20-minute limit).", true);
+  }
 }
 
 async function requestSettingsCode() {
@@ -995,21 +1093,24 @@ async function verifySettingsCode() {
       return;
     }
     settingsToken = String(data.token);
+    settingsTokenExpiresAt = Number(data.expiresAt || Date.now() + SESSION_TTL_MS);
     localStorage.setItem("settingsToken", settingsToken);
+    localStorage.setItem("settingsTokenExpiresAt", String(settingsTokenExpiresAt));
     flashOTPSuccess();
     document.getElementById("settingsStatus").textContent = "✅ Verified · Loading your settings...";
 
     await loadSettings();
 
     if (settingsToken) {
+      startSessionExpiryWatcher();
       await showSuccessOverlay(
         "Verification Successful!",
-        "Your WhatsApp number is now verified. Welcome back!",
+        "Verified for 20 minutes. Welcome back!",
         { color: "green", duration: 1800 }
       );
       document.getElementById("settingsAuth").classList.add("hidden");
       document.getElementById("settingsPanel").classList.remove("hidden");
-      showToast("Verified!", "Your live bot configuration has been loaded.");
+      showToast("Verified!", "Session active for 20 minutes.");
     }
   } catch {
     showToast("Network Error", "Verification failed.", true);
@@ -1020,32 +1121,92 @@ async function verifySettingsCode() {
   }
 }
 
+function setThumbPreview(imgId, iconId, url) {
+  const img = document.getElementById(imgId);
+  const icon = document.getElementById(iconId);
+  if (!img) return;
+
+  const clean = normalizeClientImageUrl(url);
+  if (!clean || !isSafeHttpUrl(clean)) {
+    img.removeAttribute("src");
+    img.classList.add("hidden");
+    if (icon) {
+      icon.className = "fa-regular fa-image text-xs";
+      icon.classList.remove("hidden");
+    }
+    return;
+  }
+
+  if (icon) {
+    icon.className = "fa-solid fa-spinner fa-spin text-xs";
+    icon.classList.remove("hidden");
+  }
+
+  let triedProxy = false;
+  img.onload = () => {
+    img.classList.remove("hidden");
+    if (icon) icon.classList.add("hidden");
+  };
+  img.onerror = () => {
+    if (!triedProxy && !clean.includes("/api/settings/")) {
+      triedProxy = true;
+      img.src = `${window.SETTINGS_API_URL}/api/settings/preview?url=${encodeURIComponent(clean)}`;
+      return;
+    }
+    img.removeAttribute("src");
+    img.classList.add("hidden");
+    if (icon) {
+      icon.className = "fa-solid fa-triangle-exclamation text-xs text-rose-500";
+      icon.classList.remove("hidden");
+    }
+  };
+  img.src = clean;
+}
+
+const previewTimers = {};
+function schedulePreviewUrl(input, previewId, iconId) {
+  clearTimeout(previewTimers[previewId]);
+  previewTimers[previewId] = setTimeout(() => {
+    setThumbPreview(previewId, iconId, input.value);
+  }, 350);
+}
+
 async function loadSettings() {
   if (!settingsToken) return;
+  if (isSessionExpired()) {
+    handleUnauthorized(true);
+    return;
+  }
   try {
     const res = await fetch(`${window.SETTINGS_API_URL}/api/settings`, {
       headers: { "x-settings-token": settingsToken },
     });
-    if (res.status === 401 || res.status === 403) { handleUnauthorized(); return; }
+    if (res.status === 401 || res.status === 403) { handleUnauthorized(true); return; }
     const data = await res.json();
     if (!data.ok) return;
 
-    const { settings, images, botInfo } = data;
+    const { settings, images, botInfo, expiresAt } = data;
+    if (expiresAt) {
+      settingsTokenExpiresAt = Number(expiresAt);
+      localStorage.setItem("settingsTokenExpiresAt", String(settingsTokenExpiresAt));
+    }
+
     if (botInfo) {
-      document.getElementById("settingsStatus").textContent =
-        `✅ ${botInfo.pushName} (+${botInfo.phone}) · ${botInfo.online ? "Bot Online 🟢" : "Bot Offline 🔴"}`;
+      baseBotStatusText = `✅ ${botInfo.pushName} (+${botInfo.phone}) · ${botInfo.online ? "Bot Online 🟢" : "Bot Offline 🔴"}`;
+      updateRemainingTimeStatus();
     }
 
     document.getElementById("botMode").value = settings.mode || "public";
     document.getElementById("workScope").value = settings.work_scope || "private";
     document.getElementById("autoReactMode").value = settings.auto_react_mode || "all";
-    document.getElementById("alwaysPresence").value = settings.always_presence || "off";
+    const pres = settings.always_presence === "off" ? "offline" : (settings.always_presence || "offline");
+    document.getElementById("alwaysPresence").value = pres;
     document.getElementById("botNameInput").value = settings.bot_name || "𝙼𝙰𝙻𝙸𝚈𝙰-𝙼𝙳 𝙼𝙸𝙽𝙸";
 
-    // Sync all 16 toggles including auto_audio, ai_reply, group_management, anti_edit
     const toggleMap = [
       ["btnsEnabled", "btns_enabled", false],
-      ["autoAudio", "auto_audio", true],
+      ["autoAudio", "auto_audio", false],
+      ["connectMsg", "connect_msg", false],
       ["aiReply", "ai_reply", false],
       ["autoMsg", "lovely_chat", false],
       ["groupManagement", "group_management", false],
@@ -1080,39 +1241,26 @@ async function loadSettings() {
     if (images?.length) images.forEach(img => { imageMap[img.key] = img; });
 
     const previewMap = {
-      alive: { img: "alivePreview", input: "aliveUrl" },
-      menu_header: { img: "menuPreview", input: "menu_headerUrl" },
-      settings_header: { img: "settingsPreview", input: "settings_headerUrl" }
+      alive: { img: "alivePreview", icon: "aliveIcon", input: "aliveUrl" },
+      menu_header: { img: "menuPreview", icon: "menuIcon", input: "menu_headerUrl" },
+      settings_header: { img: "settingsPreview", icon: "settingsIcon", input: "settings_headerUrl" }
     };
     for (const [key, map] of Object.entries(previewMap)) {
-      const img = document.getElementById(map.img), input = document.getElementById(map.input);
-      if (imageMap[key]?.data && isSafeHttpUrl(imageMap[key].data)) {
-        input.value = imageMap[key].data;
-        img.src = imageMap[key].data;
-        img.classList.remove("hidden");
+      const input = document.getElementById(map.input);
+      const entry = imageMap[key];
+      if (entry?.data && isSafeHttpUrl(entry.data)) {
+        input.value = entry.originalUrl || entry.data;
+        setThumbPreview(map.img, map.icon, entry.data);
       }
     }
-    const searchUrl = imageMap["cinesubz_header"]?.data || imageMap["anime_header"]?.data || "";
-    if (searchUrl && isSafeHttpUrl(searchUrl)) {
-      document.getElementById("search_imageUrl").value = searchUrl;
-      const sImg = document.getElementById("searchPreview");
-      sImg.src = searchUrl;
-      sImg.classList.remove("hidden");
+
+    const searchEntry = imageMap["cinesubz_header"] || imageMap["anime_header"];
+    if (searchEntry?.data && isSafeHttpUrl(searchEntry.data)) {
+      document.getElementById("search_imageUrl").value = searchEntry.originalUrl || searchEntry.data;
+      setThumbPreview("searchPreview", "searchIcon", searchEntry.data);
     }
   } catch (e) {
     showToast("Load Error", e.message, true);
-  }
-}
-
-function previewUrl(input, previewId) {
-  const img = document.getElementById(previewId);
-  const val = input.value.trim();
-  if (val && isSafeHttpUrl(val)) {
-    img.src = val;
-    img.classList.remove("hidden");
-  } else {
-    img.removeAttribute("src");
-    img.classList.add("hidden");
   }
 }
 
@@ -1120,76 +1268,128 @@ const ALLOWED_IMAGE_KEYS = new Set(["alive", "menu_header", "settings_header"]);
 
 async function uploadImage(key) {
   if (!settingsToken || !ALLOWED_IMAGE_KEYS.has(key)) return;
-  const val = document.getElementById(key + "Url").value.trim();
+  if (isSessionExpired()) return handleUnauthorized(true);
+
+  const rawVal = document.getElementById(key + "Url").value.trim();
+  const val = normalizeClientImageUrl(rawVal);
   if (!val || !isSafeHttpUrl(val)) {
     return showToast("Invalid URL", "Please enter a valid http:// or https:// image URL.", true);
   }
-  const res = await fetch(`${window.SETTINGS_API_URL}/api/settings`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "x-settings-token": settingsToken },
-    body: JSON.stringify({ images: { [key]: val } }),
-  });
-  if (res.status === 401 || res.status === 403) return handleUnauthorized();
-  const data = await res.json();
-  if (data.ok) showToast("Image Saved!", `${key} banner updated.`);
+
+  const btn = document.getElementById("saveBtn_" + key);
+  if (btn) { btn.disabled = true; btn.textContent = "Saving..."; }
+
+  try {
+    const res = await fetch(`${window.SETTINGS_API_URL}/api/settings`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-settings-token": settingsToken },
+      body: JSON.stringify({ images: { [key]: val } }),
+    });
+    if (res.status === 401 || res.status === 403) return handleUnauthorized(true);
+    const data = await res.json();
+    if (!data.ok) {
+      return showToast("Image Error", data.error || "Could not load image from this URL.", true);
+    }
+
+    const previewMap = {
+      alive: ["alivePreview", "aliveIcon"],
+      menu_header: ["menuPreview", "menuIcon"],
+      settings_header: ["settingsPreview", "settingsIcon"],
+    };
+    const [pImg, pIcon] = previewMap[key];
+    const finalUrl = data.savedImages?.[key] || val;
+    setThumbPreview(pImg, pIcon, finalUrl);
+    showToast("Image Saved!", `${key} banner converted & synced with bot.`);
+  } catch (e) {
+    showToast("Upload Error", e.message || "Failed to save image.", true);
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = "Save"; }
+  }
 }
 
 async function uploadSearchImage() {
   if (!settingsToken) return;
-  const val = document.getElementById("search_imageUrl").value.trim();
+  if (isSessionExpired()) return handleUnauthorized(true);
+
+  const rawVal = document.getElementById("search_imageUrl").value.trim();
+  const val = normalizeClientImageUrl(rawVal);
   if (!val || !isSafeHttpUrl(val)) {
     return showToast("Invalid URL", "Please enter a valid http:// or https:// image URL.", true);
   }
-  const keys = ["anime_header", "tiktok_header", "cinesubz_header", "cartoon_header", "education_header", "song"];
-  const imagesPayload = {};
-  keys.forEach(k => imagesPayload[k] = val);
-  const res = await fetch(`${window.SETTINGS_API_URL}/api/settings`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "x-settings-token": settingsToken },
-    body: JSON.stringify({ images: imagesPayload }),
-  });
-  if (res.status === 401 || res.status === 403) return handleUnauthorized();
-  const data = await res.json();
-  if (data.ok) showToast("Search Banner Saved!", "Applied across all download/search plugins.");
+
+  const btn = document.getElementById("saveBtn_search");
+  if (btn) { btn.disabled = true; btn.textContent = "Saving..."; }
+
+  try {
+    const keys = ["anime_header", "tiktok_header", "cinesubz_header", "cartoon_header", "education_header", "song"];
+    const imagesPayload = {};
+    keys.forEach(k => imagesPayload[k] = val);
+
+    const res = await fetch(`${window.SETTINGS_API_URL}/api/settings`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-settings-token": settingsToken },
+      body: JSON.stringify({ images: imagesPayload }),
+    });
+    if (res.status === 401 || res.status === 403) return handleUnauthorized(true);
+    const data = await res.json();
+    if (!data.ok) {
+      return showToast("Image Error", data.error || "Could not load image from this URL.", true);
+    }
+
+    const finalUrl = data.savedImages?.cinesubz_header || val;
+    setThumbPreview("searchPreview", "searchIcon", finalUrl);
+    showToast("Search Banner Saved!", "Applied across all download/search plugins.");
+  } catch (e) {
+    showToast("Upload Error", e.message || "Failed to save search banner.", true);
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = "Save All"; }
+  }
 }
 
 async function deleteImage(key) {
   if (!settingsToken || !ALLOWED_IMAGE_KEYS.has(key)) return;
+  if (isSessionExpired()) return handleUnauthorized(true);
+
   const res = await fetch(`${window.SETTINGS_API_URL}/api/settings/image/${encodeURIComponent(key)}`, {
     method: "DELETE",
     headers: { "x-settings-token": settingsToken },
   });
-  if (res.status === 401 || res.status === 403) return handleUnauthorized();
+  if (res.status === 401 || res.status === 403) return handleUnauthorized(true);
   document.getElementById(key + "Url").value = "";
-  const prevEl = document.getElementById(key === "menu_header" ? "menuPreview" : key === "settings_header" ? "settingsPreview" : "alivePreview");
-  prevEl.removeAttribute("src");
-  prevEl.classList.add("hidden");
+  const previewMap = {
+    alive: ["alivePreview", "aliveIcon"],
+    menu_header: ["menuPreview", "menuIcon"],
+    settings_header: ["settingsPreview", "settingsIcon"],
+  };
+  const [pImg, pIcon] = previewMap[key];
+  setThumbPreview(pImg, pIcon, "");
   showToast("Removed", "Banner URL cleared.");
 }
 
 async function deleteSearchImage() {
   if (!settingsToken) return;
+  if (isSessionExpired()) return handleUnauthorized(true);
+
   const keys = ["anime_header", "tiktok_header", "cinesubz_header", "cartoon_header", "education_header", "song"];
   for (const k of keys) {
     const res = await fetch(`${window.SETTINGS_API_URL}/api/settings/image/${encodeURIComponent(k)}`, {
       method: "DELETE",
       headers: { "x-settings-token": settingsToken }
     });
-    if (res.status === 401 || res.status === 403) return handleUnauthorized();
+    if (res.status === 401 || res.status === 403) return handleUnauthorized(true);
   }
   document.getElementById("search_imageUrl").value = "";
-  const sPrev = document.getElementById("searchPreview");
-  sPrev.removeAttribute("src");
-  sPrev.classList.add("hidden");
+  setThumbPreview("searchPreview", "searchIcon", "");
   showToast("Removed", "Universal search banner deleted.");
 }
 
 async function saveAllSettings() {
   if (!settingsToken) return;
+  if (isSessionExpired()) return handleUnauthorized(true);
 
   const allowedModes = ["public", "private"];
   const allowedScopes = ["private", "group", "all"];
-  const allowedPresences = ["off", "typing", "recording"];
+  const allowedPresences = ["offline", "online", "typing", "recording", "off"];
 
   const rawMode = document.getElementById("botMode").value;
   const rawScope = document.getElementById("workScope").value;
@@ -1202,10 +1402,11 @@ async function saveAllSettings() {
     mode: allowedModes.includes(rawMode) ? rawMode : "public",
     work_scope: allowedScopes.includes(rawScope) ? rawScope : "private",
     auto_react_mode: allowedScopes.includes(rawReactMode) ? rawReactMode : "all",
-    always_presence: allowedPresences.includes(rawPresence) ? rawPresence : "off",
+    always_presence: allowedPresences.includes(rawPresence) ? rawPresence : "offline",
     bot_name: sanitizeText(document.getElementById("botNameInput").value, 35) || "𝙼𝙰𝙻𝙸𝚈𝙰-𝙼𝙳 𝙼𝙸𝙽𝙸",
     btns_enabled: document.getElementById("btnsEnabled").checked,
     auto_audio: document.getElementById("autoAudio").checked,
+    connect_msg: document.getElementById("connectMsg").checked,
     ai_reply: document.getElementById("aiReply").checked,
     auto_msg: lovelyState,
     lovely_chat: lovelyState,
@@ -1236,7 +1437,7 @@ async function saveAllSettings() {
       headers: { "Content-Type": "application/json", "x-settings-token": settingsToken },
       body: JSON.stringify({ settings }),
     });
-    if (res.status === 401 || res.status === 403) return handleUnauthorized();
+    if (res.status === 401 || res.status === 403) return handleUnauthorized(true);
     const data = await res.json();
     if (!data.ok) return showToast("Save Failed", data.error || "Could not save settings.", true);
 
@@ -1338,7 +1539,6 @@ function addCustomReply() {
   const send = sanitizeText(document.getElementById("crSend").value, 1500);
   if (!recv || !send.trim()) return;
 
-  // Normalize comma-separated triggers cleanly (e.g. "hi, hello" -> "hi, hello")
   const normalizedTriggers = recv
     .split(",")
     .map(t => t.trim())
@@ -1373,8 +1573,13 @@ function removeCustomReply(idx) {
 
 document.addEventListener("DOMContentLoaded", async () => {
   if (settingsToken) {
+    if (isSessionExpired()) {
+      handleUnauthorized(false);
+      return;
+    }
     await loadSettings();
-    if (settingsToken) {
+    if (settingsToken && !isSessionExpired()) {
+      startSessionExpiryWatcher();
       document.getElementById("settingsAuth").classList.add("hidden");
       document.getElementById("settingsPanel").classList.remove("hidden");
     }
